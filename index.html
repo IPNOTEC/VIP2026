@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPNOTEC | Future Identity System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --device-body: rgba(10, 10, 15, 0.95);
+            --screen-bg: #000000;
+            --electric-violet: #8F00FF;
+            --stellar-white: #FFFFFF;
+            --danger-red: #FF1A1A;
+            --frame-glow: #333344;
+            --electric-blue: #00B0F0;
+            --electric-orange: #FF6900;
+            --neon-grey: #B0B0C0;
+            --tron-blue: #00F0FF;
+            
+            /* VIBGYOR Tribe Colors */
+            --violet: #8F00FF;
+            --indigo: #4B0082;
+            --blue: #0066FF;
+            --green: #00CC66;
+            --yellow: #FFD700;
+            --orange: #FF6900;
+            --red: #FF3366;
+            --grey: #666666;
+            --white: #FFFFFF;
+            --black: #000000;
+            
+            /* Current tribe color */
+            --current-tribe: #B0B0C0;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            user-select: none; 
+            font-family: 'IBM Plex Mono', monospace; 
+        }
+
+        body {
+            margin: 0; 
+            padding: 0;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(143, 0, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(0, 240, 255, 0.08) 0%, transparent 40%);
+            height: 100vh;
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            overflow: hidden; 
+            color: var(--stellar-white);
+            backdrop-filter: blur(2px);
+        }
+
+        /* --- ANIMATED BACKGROUND CANVAS --- */
+        #canvas-bg {
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            z-index: 0; 
+            opacity: 0.4; 
+            pointer-events: none;
+        }
+
+        /* --- MAIN DEVICE FRAME --- */
+        .platform-device {
+            width: 500px;
+            height: 810px;
+            max-width: 95vw;
+            max-height: 95vh;
+            background: linear-gradient(145deg, rgba(10, 10, 15, 0.95), rgba(20, 20, 30, 0.95));
+            border-radius: 30px;
+            position: relative;
+            box-shadow: 
+                0 0 40px rgba(143, 0, 255, 0.4),
+                0 0 80px rgba(143, 0, 255, 0.2),
+                0 0 120px rgba(143, 0, 255, 0.1),
+                inset 0 0 20px rgba(255,255,255,0.05);
+            border: 2px solid var(--electric-violet);
+            display: flex; 
+            flex-direction: column;
+            overflow: hidden; 
+            z-index: 10;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+        }
+
+        /* --- PLATFORM HEADER --- */
+        .platform-header {
+            height: 100px;
+            background: linear-gradient(180deg, rgba(5, 5, 10, 0.95) 0%, rgba(10, 10, 15, 0.95) 100%);
+            position: relative;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--electric-violet);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(5px);
+        }
+
+        .platform-display {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .platform-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(5, 5, 10, 0.9);
+            border: 1px solid var(--electric-violet);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            position: relative;
+            box-shadow: 0 0 15px rgba(143, 0, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 1px;
+            background: var(--electric-violet);
+            animation: dotPulse 1.5s infinite alternate;
+            box-shadow: 0 0 8px var(--electric-violet);
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.3s;
+            background: var(--electric-blue);
+            box-shadow: 0 0 8px var(--electric-blue);
+        }
+
+        @keyframes dotPulse {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .platform-status {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .platform-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .domain-vip {
+            color: var(--electric-violet);
+            text-shadow: 0 0 10px rgba(143, 0, 255, 0.7);
+        }
+
+        .domain-com {
+            color: var(--electric-blue);
+            text-shadow: 0 0 10px rgba(0, 176, 240, 0.7);
+        }
+
+        .platform-subtitle {
+            font-size: 9px;
+            color: #B0B0C0;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .platform-subtitle span {
+            color: var(--tron-blue);
+            font-weight: 700;
+            text-shadow: 0 0 5px var(--tron-blue);
+        }
+
+        /* --- LIVE MAP DOTS --- */
+        .map-container {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            width: 120px;
+            height: 70px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            border: 1px solid var(--electric-violet);
+            overflow: hidden;
+        }
+
+        .map-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--electric-violet);
+            box-shadow: 0 0 10px var(--electric-violet);
+            animation: pulse 2s infinite;
+        }
+
+        /* --- DOMAIN SWITCHER --- */
+        .domain-switcher {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .domain-btn {
+            padding: 4px 12px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid;
+            border-radius: 4px;
+            font-size: 9px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .domain-btn.vip {
+            border-color: var(--electric-violet);
+            color: var(--electric-violet);
+        }
+
+        .domain-btn.com {
+            border-color: var(--electric-blue);
+            color: var(--electric-blue);
+        }
+
+        .domain-btn.active {
+            background: var(--electric-violet);
+            color: black;
+            font-weight: bold;
+        }
+
+        /* --- NAVIGATION --- */
+        .platform-nav {
+            display: flex;
+            background: rgba(5, 5, 10, 0.95);
+            border-bottom: 1px solid rgba(176, 176, 192, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .platform-tab {
+            flex: 1;
+            padding: 12px 5px;
+            text-align: center;
+            font-size: 9px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .platform-tab.active {
+            color: var(--electric-violet);
+            border-color: var(--electric-violet);
+            background: rgba(143, 0, 255, 0.1);
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(143, 0, 255, 0.5);
+        }
+
+        .platform-tab i {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        /* --- CONTENT AREA --- */
+        .content-area {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 40px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            display: none;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .content-panel.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- FOMO MAP DASHBOARD --- */
+        .fomo-dashboard {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .fomo-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--electric-violet);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(143, 0, 255, 0.7);
+        }
+
+        .step-button {
+            width: 80%;
+            margin: 20px auto;
+            padding: 20px;
+            background: linear-gradient(45deg, rgba(143, 0, 255, 0.2), rgba(0, 176, 240, 0.2));
+            border: 2px solid var(--electric-violet);
+            border-radius: 15px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(143, 0, 255, 0.4);
+            background: linear-gradient(45deg, rgba(143, 0, 255, 0.4), rgba(0, 176, 240, 0.4));
+        }
+
+        .live-counters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 20px;
+        }
+
+        .counter {
+            background: rgba(15, 15, 25, 0.8);
+            border: 1px solid rgba(143, 0, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .counter-value {
+            font-size: 28px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--electric-violet);
+            text-shadow: 0 0 15px rgba(143, 0, 255, 0.7);
+        }
+
+        .counter-label {
+            font-size: 9px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* --- IDENTITY CREATION FLOW --- */
+        .form-container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: var(--electric-violet);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 11px;
+            color: #aaa;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(20, 20, 30, 0.8);
+            border: 1px solid rgba(143, 0, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 14px;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--electric-violet);
+            box-shadow: 0 0 15px rgba(143, 0, 255, 0.3);
+        }
+
+        .phone-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .country-code {
+            width: 80px;
+        }
+
+        .phone-number {
+            flex: 1;
+        }
+
+        .flag {
+            width: 30px;
+            height: 20px;
+            margin-top: 8px;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        /* --- VIBGYOR SELECTION --- */
+        .tribe-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .tribe-option {
+            padding: 12px 5px;
+            background: rgba(20, 20, 30, 0.8);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        .tribe-option:hover {
+            transform: translateY(-3px);
+        }
+
+        .tribe-option.selected {
+            border-color: currentColor;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .tribe-option.violet { color: var(--violet); }
+        .tribe-option.indigo { color: var(--indigo); }
+        .tribe-option.blue { color: var(--blue); }
+        .tribe-option.green { color: var(--green); }
+        .tribe-option.yellow { color: var(--yellow); }
+        .tribe-option.orange { color: var(--orange); }
+        .tribe-option.red { color: var(--red); }
+        .tribe-option.grey { color: var(--grey); }
+        .tribe-option.white { color: var(--white); }
+
+        /* --- VIP ID DISPLAY --- */
+        .vip-id-display {
+            background: linear-gradient(45deg, rgba(143, 0, 255, 0.1), rgba(0, 176, 240, 0.1));
+            border: 1px solid var(--electric-violet);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            backdrop-filter: blur(5px);
+        }
+
+        .vip-id {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            color: var(--electric-violet);
+            margin: 10px 0;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(143, 0, 255, 0.7);
+        }
+
+        /* --- ANONYMOUS MODE TOGGLE --- */
+        .anonymous-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(20, 20, 30, 0.8);
+            border: 1px solid var(--grey);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .anonymous-toggle:hover {
+            border-color: var(--black);
+        }
+
+        .toggle-slider {
+            width: 50px;
+            height: 24px;
+            background: #333;
+            border-radius: 12px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .toggle-slider::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #666;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+
+        .anonymous-toggle.active {
+            border-color: var(--black);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .anonymous-toggle.active .toggle-slider {
+            background: #000;
+        }
+
+        .anonymous-toggle.active .toggle-slider::after {
+            background: #000;
+            left: 28px;
+        }
+
+        /* --- PAYMENT SECTION --- */
+        .payment-amount {
+            font-size: 48px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--green);
+            text-shadow: 0 0 20px rgba(0, 204, 102, 0.7);
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .payment-option {
+            padding: 15px;
+            background: rgba(20, 20, 30, 0.8);
+            border: 1px solid #333;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .payment-option:hover {
+            border-color: var(--green);
+        }
+
+        /* --- VIP DASHBOARD --- */
+        .vip-dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .tribe-channels {
+            background: rgba(15, 15, 25, 0.8);
+            border: 1px solid rgba(143, 0, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        .channel {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(30, 30, 40, 0.8);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 11px;
+        }
+
+        .channel:hover {
+            background: rgba(143, 0, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .profile-panel {
+            background: rgba(15, 15, 25, 0.8);
+            border: 1px solid rgba(143, 0, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--electric-violet), var(--electric-blue));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* --- MYFUTURE11 --- */
+        .myfuture11 {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .session-counter {
+            font-size: 60px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--electric-orange);
+            text-shadow: 0 0 30px rgba(255, 105, 0, 0.7);
+            margin: 20px 0;
+        }
+
+        .user-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* --- B2B SEARCH --- */
+        .search-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .search-box {
+            width: 80%;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            padding-left: 50px;
+            background: rgba(20, 20, 30, 0.8);
+            border: 2px solid var(--electric-blue);
+            border-radius: 25px;
+            color: white;
+            font-size: 16px;
+            backdrop-filter: blur(5px);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--electric-blue);
+            font-size: 18px;
+        }
+
+        .search-results {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0 20px;
+        }
+
+        .result-card {
+            background: rgba(20, 20, 30, 0.8);
+            border-left: 4px solid;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .result-url {
+            color: var(--electric-blue);
+            font-weight: bold;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 8px;
+        }
+
+        /* --- NAVIGATION BUTTONS --- */
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px;
+            background: rgba(143, 0, 255, 0.2);
+            border: 1px solid var(--electric-violet);
+            border-radius: 8px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-button:hover {
+            background: rgba(143, 0, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .nav-button.primary {
+            background: var(--electric-violet);
+            font-weight: bold;
+        }
+
+        /* --- STATUS BAR --- */
+        .status-bar {
+            height: 35px;
+            min-height: 35px;
+            background: rgba(5, 5, 10, 0.95);
+            border-top: 1px solid rgba(176, 176, 192, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            font-size: 9px;
+            color: #FFFFFF;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--electric-violet);
+            box-shadow: 0 0 10px var(--electric-violet);
+            animation: blink 2s infinite;
+            border-radius: 2px !important;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        #liveTime {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* --- PROGRESS BAR --- */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 20px 0 30px;
+            position: relative;
+        }
+
+        .progress-step {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(20, 20, 30, 0.8);
+            font-size: 11px;
+            z-index: 2;
+            backdrop-filter: blur(5px);
+        }
+
+        .progress-step.active {
+            border-color: var(--electric-violet);
+            background: var(--electric-violet);
+            color: black;
+            font-weight: bold;
+        }
+
+        .progress-step.completed {
+            border-color: var(--electric-violet);
+            background: rgba(143, 0, 255, 0.3);
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            right: 15px;
+            height: 2px;
+            background: #333;
+            z-index: 1;
+        }
+
+        /* --- SCROLLBAR --- */
+        .content-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .content-panel::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+        }
+
+        .content-panel::-webkit-scrollbar-thumb {
+            background: var(--electric-violet);
+            border-radius: 2px;
+        }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+                height: 100vh;
+                overflow: auto;
+            }
+            
+            .platform-device {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 20px;
+            }
+            
+            .platform-header {
+                height: 90px;
+                padding: 12px 15px;
+                flex-wrap: wrap;
+            }
+            
+            .map-container {
+                position: relative;
+                width: 100px;
+                height: 50px;
+                margin-top: 5px;
+            }
+            
+            .domain-switcher {
+                position: relative;
+                bottom: 0;
+                right: 0;
+                margin-top: 10px;
+                justify-content: center;
+            }
+            
+            .platform-nav {
+                flex-wrap: wrap;
+            }
+            
+            .platform-tab {
+                min-width: 80px;
+                padding: 8px 3px;
+                font-size: 7px;
+            }
+            
+            .platform-tab i {
+                font-size: 10px;
+            }
+            
+            .content-panel {
+                padding: 15px;
+                padding-bottom: 50px;
+            }
+            
+            .vip-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .status-bar {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 35px;
+                padding: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Main Platform Device -->
+    <div class="platform-device">
+        <!-- Platform Header -->
+        <div class="platform-header">
+            <div class="platform-display">
+                <div class="platform-icon">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                <div class="platform-status">
+                    <div class="platform-title">
+                        <span class="domain-vip">IPNOTEC</span>.<span id="currentDomain">VIP</span>
+                    </div>
+                    <div class="platform-subtitle">
+                        <span>F</span>uture <span>I</span>dentity <span>S</span>ystem
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FOMO Map -->
+            <div class="map-container" id="fomoMap">
+                <!-- Dots will be generated dynamically -->
+            </div>
+            
+            <!-- Domain Switcher -->
+            <div class="domain-switcher">
+                <div class="domain-btn vip active" onclick="switchDomain('vip')">.VIP</div>
+                <div class="domain-btn com" onclick="switchDomain('com')">.COM</div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="platform-nav">
+            <div class="platform-tab active" onclick="switchPanel('fomo')">
+                <i class="fas fa-globe"></i>
+                Future Map
+            </div>
+            <div class="platform-tab" onclick="switchPanel('identity')">
+                <i class="fas fa-id-card"></i>
+                Create ID
+            </div>
+            <div class="platform-tab" onclick="switchPanel('dashboard')">
+                <i class="fas fa-tachometer-alt"></i>
+                VIP Dashboard
+            </div>
+            <div class="platform-tab" onclick="switchPanel('search')">
+                <i class="fas fa-search"></i>
+                B2B Search
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- FOMO Map Panel -->
+            <div class="content-panel active" id="fomoPanel">
+                <div class="fomo-dashboard">
+                    <div class="fomo-title">STEP INTO THE FUTURE</div>
+                    <div class="step-button" onclick="startIdentityCreation()">
+                        CREATE YOUR FUTURE ID
+                    </div>
+                    
+                    <div class="live-counters">
+                        <div class="counter">
+                            <div class="counter-value" id="totalIDs">1,247</div>
+                            <div class="counter-label">Future IDs Created</div>
+                        </div>
+                        <div class="counter">
+                            <div class="counter-value" id="totalCities">87</div>
+                            <div class="counter-label">Future Cities</div>
+                        </div>
+                        <div class="counter">
+                            <div class="counter-value" id="totalTribes">9</div>
+                            <div class="counter-label">Tribes</div>
+                        </div>
+                        <div class="counter">
+                            <div class="counter-value" id="growthRate">+4.2%</div>
+                            <div class="counter-label">Growth Today</div>
+                        </div>
+                    </div>
+                    
+                    <div style="color: #888; font-size: 11px; margin-top: 30px; padding: 0 20px;">
+                        Create your future profile and connect with your future world.<br>
+                        One phone number = One Future ID. No duplicates.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Identity Creation Panel -->
+            <div class="content-panel" id="identityPanel">
+                <div class="form-container">
+                    <!-- Progress Bar -->
+                    <div class="progress-container">
+                        <div class="progress-line"></div>
+                        <div class="progress-step active">1</div>
+                        <div class="progress-step">2</div>
+                        <div class="progress-step">3</div>
+                        <div class="progress-step">4</div>
+                        <div class="progress-step">5</div>
+                        <div class="progress-step">6</div>
+                        <div class="progress-step">7</div>
+                        <div class="progress-step">8</div>
+                    </div>
+                    
+                    <!-- Step 1: Phone Number -->
+                    <div class="form-step active" id="step1">
+                        <div class="form-title">PHONE NUMBER IDENTITY</div>
+                        <div class="input-group">
+                            <div class="input-label">Country Code</div>
+                            <div class="phone-input">
+                                <input type="text" class="input-field country-code" id="countryCode" value="+91" maxlength="4">
+                                <div class="flag" id="countryFlag" style="background-image: url('https://flagcdn.com/w20/in.png')"></div>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <div class="input-label">Phone Number</div>
+                            <input type="tel" class="input-field phone-number" id="phoneNumber" placeholder="XXXXXXXXXX" maxlength="15">
+                        </div>
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="switchPanel('fomo')">Back</button>
+                            <button class="nav-button primary" onclick="nextStep(2)">Send OTP</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: OTP Verification -->
+                    <div class="form-step" id="step2">
+                        <div class="form-title">OTP VERIFICATION</div>
+                        <div class="input-group">
+                            <div class="input-label">Enter OTP sent to <span id="phoneDisplay"></span></div>
+                            <input type="text" class="input-field" id="otpInput" placeholder="6-digit code" maxlength="6">
+                            <div style="font-size: 9px; color: #666; margin-top: 5px;">
+                                <a href="javascript:void(0)" onclick="resendOTP()" style="color: var(--electric-blue);">Resend OTP</a> | 
+                                <span id="otpTimer">02:00</span>
+                            </div>
+                        </div>
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="prevStep(1)">Back</button>
+                            <button class="nav-button primary" onclick="verifyOTP()">Verify</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Date of Birth -->
+                    <div class="form-step" id="step3">
+                        <div class="form-title">DATE OF BIRTH</div>
+                        <div class="input-group">
+                            <div class="input-label">Your Date of Birth</div>
+                            <input type="date" class="input-field" id="dobInput">
+                        </div>
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="prevStep(2)">Back</button>
+                            <button class="nav-button primary" onclick="nextStep(4)">Continue</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 4: VIP ID Generation -->
+                    <div class="form-step" id="step4">
+                        <div class="form-title">YOUR FUTURE ID</div>
+                        <div class="vip-id-display">
+                            <div style="font-size: 11px; color: #aaa;">YOUR PERMANENT IDENTITY</div>
+                            <div class="vip-id" id="generatedVipId">V[IP] - +91XXXXXXXXXX</div>
+                            <div style="font-size: 9px; color: #666; margin-top: 10px;">
+                                This is your non-editable internal identity key
+                            </div>
+                        </div>
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="prevStep(3)">Back</button>
+                            <button class="nav-button primary" onclick="nextStep(5)">Continue</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 5: Profile Intelligence -->
+                    <div class="form-step" id="step5">
+                        <div class="form-title">PROFILE INTELLIGENCE</div>
+                        <div class="input-group">
+                            <div class="input-label">Primary URL (Your domain)</div>
+                            <input type="url" class="input-field" id="primaryUrl" placeholder="https://yourdomain.com">
+                            <div style="font-size: 9px; color: #666; margin-top: 5px;">
+                                Must be custom domain. No social platforms.
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <div class="input-label">Nature Classification (VIBGYOR)</div>
+                            <div class="tribe-grid">
+                                <div class="tribe-option violet" onclick="selectTribe('violet')">Violet<br><small>Finance</small></div>
+                                <div class="tribe-option indigo" onclick="selectTribe('indigo')">Indigo<br><small>Tech & AI</small></div>
+                                <div class="tribe-option blue" onclick="selectTribe('blue')">Blue<br><small>Branding</small></div>
+                                <div class="tribe-option green" onclick="selectTribe('green')">Green<br><small>Sustainability</small></div>
+                                <div class="tribe-option yellow" onclick="selectTribe('yellow')">Yellow<br><small>Startups</small></div>
+                                <div class="tribe-option orange" onclick="selectTribe('orange')">Orange<br><small>Culture</small></div>
+                                <div class="tribe-option red" onclick="selectTribe('red')">Red<br><small>Events</small></div>
+                                <div class="tribe-option grey" onclick="selectTribe('grey')">Grey<br><small>Observer</small></div>
+                                <div class="tribe-option white" onclick="selectTribe('white')">White<br><small>Governance</small></div>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group" id="violetInvestment" style="display: none;">
+                            <div class="input-label">Investment Capacity (Violet Tribe Only)</div>
+                            <input type="text" class="input-field" id="investmentAmount" placeholder="How much can you invest in IPNOTEC?">
+                        </div>
+                        
+                        <div class="input-group">
+                            <div class="input-label">City of Incorporation (PIN Code)</div>
+                            <input type="text" class="input-field" id="pinCode" placeholder="6-digit PIN" maxlength="6">
+                            <div style="font-size: 9px; color: #666; margin-top: 5px;" id="cityDisplay"></div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <div class="input-label">Search Keywords (3-10 keywords)</div>
+                            <input type="text" class="input-field" id="keywords" placeholder="tech,ai,startup,innovation">
+                            <div style="font-size: 9px; color: #666; margin-top: 5px;">
+                                Comma separated. Used for B2B discovery.
+                            </div>
+                        </div>
+                        
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="prevStep(4)">Back</button>
+                            <button class="nav-button primary" onclick="nextStep(6)">Continue</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 6: Future Tribe Selection -->
+                    <div class="form-step" id="step6">
+                        <div class="form-title">FUTURE TRIBE</div>
+                        <div class="tribe-grid" style="grid-template-columns: repeat(2, 1fr);">
+                            <div class="tribe-option violet selected" onclick="selectFutureTribe('violet')">Violet Tribe</div>
+                            <div class="tribe-option indigo" onclick="selectFutureTribe('indigo')">Indigo Tribe</div>
+                            <div class="tribe-option blue" onclick="selectFutureTribe('blue')">Blue Tribe</div>
+                            <div class="tribe-option green" onclick="selectFutureTribe('green')">Green Tribe</div>
+                            <div class="tribe-option yellow" onclick="selectFutureTribe('yellow')">Yellow Tribe</div>
+                            <div class="tribe-option orange" onclick="selectFutureTribe('orange')">Orange Tribe</div>
+                            <div class="tribe-option red" onclick="selectFutureTribe('red')">Red Tribe</div>
+                            <div class="tribe-option grey" onclick="selectFutureTribe('grey')">Grey Tribe</div>
+                            <div class="tribe-option white" onclick="selectFutureTribe('white')">White Tribe</div>
+                        </div>
+                        
+                        <div class="anonymous-toggle" onclick="toggleAnonymousMode()">
+                            <div>
+                                <div style="font-weight: bold; font-size: 11px;">Anonymous Mode (Black Mode)</div>
+                                <div style="font-size: 9px; color: #666;">Hide identity, appear blacked out</div>
+                            </div>
+                            <div class="toggle-slider"></div>
+                        </div>
+                        
+                        <div style="font-size: 9px; color: #666; margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 5px;">
+                            <strong>Pricing:</strong><br>
+                            • Enable at creation: ₹1001 (lifetime)<br>
+                            • Enable later: ₹101 per switch
+                        </div>
+                        
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="prevStep(5)">Back</button>
+                            <button class="nav-button primary" onclick="nextStep(7)">Continue</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 7: Future City Selection -->
+                    <div class="form-step" id="step7">
+                        <div class="form-title">FUTURE CITY ANCHOR</div>
+                        <div class="input-group">
+                            <div class="input-label">Select Aviation City</div>
+                            <select class="input-field" id="futureCity">
+                                <option value="">-- Select Future City --</option>
+                                <option value="DEL">Delhi (DEL)</option>
+                                <option value="BOM">Mumbai (BOM)</option>
+                                <option value="BLR">Bangalore (BLR)</option>
+                                <option value="MAA">Chennai (MAA)</option>
+                                <option value="HYD">Hyderabad (HYD)</option>
+                                <option value="CCU">Kolkata (CCU)</option>
+                                <option value="DXB">Dubai (DXB)</option>
+                                <option value="SIN">Singapore (SIN)</option>
+                                <option value="LHR">London (LHR)</option>
+                                <option value="JFK">New York (JFK)</option>
+                            </select>
+                            <div style="font-size: 9px; color: #666; margin-top: 5px;">
+                                Your Future Location Anchor for map visualization
+                            </div>
+                        </div>
+                        
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="prevStep(6)">Back</button>
+                            <button class="nav-button primary" onclick="nextStep(8)">Continue</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 8: Future Name System -->
+                    <div class="form-step" id="step8">
+                        <div class="form-title">FUTURE NAME SYSTEM</div>
+                        <div class="input-group">
+                            <div class="input-label">Primary Name (Latin, min 3 chars)</div>
+                            <input type="text" class="input-field" id="primaryName" placeholder="Your Future Name">
+                        </div>
+                        
+                        <div class="input-group">
+                            <div class="input-label">Optional Secondary Script</div>
+                            <select class="input-field" id="secondaryScript">
+                                <option value="">None - English only</option>
+                                <option value="devanagari">Devanagari (Hindi)</option>
+                                <option value="arabic">Arabic</option>
+                                <option value="cyrillic">Cyrillic</option>
+                                <option value="hanzi">Hanzi (Chinese)</option>
+                                <option value="hiragana">Hiragana (Japanese)</option>
+                                <option value="hangul">Hangul (Korean)</option>
+                            </select>
+                            <div style="font-size: 9px; color: #666; margin-top: 5px;">
+                                Optional second language keyboard (~33% of name)
+                            </div>
+                        </div>
+                        
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="prevStep(7)">Back</button>
+                            <button class="nav-button primary" onclick="showPayment()">Proceed to Payment</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 9: Payment -->
+                    <div class="form-step" id="step9">
+                        <div class="form-title">FUTURE TICKET PAYMENT</div>
+                        <div class="payment-amount">₹ 1001</div>
+                        <div style="text-align: center; color: #aaa; font-size: 11px; margin-bottom: 30px;">
+                            One-time payment for your Future ID
+                        </div>
+                        
+                        <div class="payment-options">
+                            <div class="payment-option" onclick="selectPayment('upi')">
+                                <i class="fas fa-mobile-alt" style="font-size: 20px; margin-bottom: 5px;"></i><br>
+                                UPI
+                            </div>
+                            <div class="payment-option" onclick="selectPayment('card')">
+                                <i class="far fa-credit-card" style="font-size: 20px; margin-bottom: 5px;"></i><br>
+                                Card
+                            </div>
+                            <div class="payment-option" onclick="selectPayment('netbanking')">
+                                <i class="fas fa-university" style="font-size: 20px; margin-bottom: 5px;"></i><br>
+                                Net Banking
+                            </div>
+                            <div class="payment-option" onclick="selectPayment('wallet')">
+                                <i class="fas fa-wallet" style="font-size: 20px; margin-bottom: 5px;"></i><br>
+                                Wallet
+                            </div>
+                        </div>
+                        
+                        <div class="nav-buttons">
+                            <button class="nav-button" onclick="prevStep(8)">Back</button>
+                            <button class="nav-button primary" onclick="processPayment()">Pay ₹1001</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 10: Confirmation -->
+                    <div class="form-step" id="step10">
+                        <div class="form-title">WELCOME TO THE FUTURE</div>
+                        <div class="vip-id-display" style="background: linear-gradient(45deg, rgba(0,204,102,0.1), rgba(143,0,255,0.1));">
+                            <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">🎫 TICKET BOOKED</div>
+                            <div class="vip-id" style="font-size: 16px; color: var(--green);">
+                                VIP.<span id="cityCodeDisplay">DEL</span>.IPNOTEC
+                            </div>
+                            <div style="font-size: 24px; font-weight: bold; margin: 20px 0; color: var(--electric-violet);">
+                                SEE YOU IN THE FUTURE
+                            </div>
+                        </div>
+                        
+                        <button class="step-button" style="width: 100%; margin-top: 30px;" onclick="enterVipDashboard()">
+                            ENTER VIP DASHBOARD
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIP Dashboard Panel -->
+            <div class="content-panel" id="dashboardPanel">
+                <div class="vip-dashboard">
+                    <div class="tribe-channels">
+                        <div style="font-weight: bold; font-size: 12px; color: var(--electric-violet); margin-bottom: 15px; text-transform: uppercase;">
+                            VIBGYOR CHANNELS
+                        </div>
+                        <div class="channel" style="border-left: 3px solid var(--violet);">Violet - Finance & Investments</div>
+                        <div class="channel" style="border-left: 3px solid var(--indigo);">Indigo - Technology & AI</div>
+                        <div class="channel" style="border-left: 3px solid var(--blue);">Blue - Branding & Media</div>
+                        <div class="channel" style="border-left: 3px solid var(--green);">Green - Sustainability</div>
+                        <div class="channel" style="border-left: 3px solid var(--yellow);">Yellow - Startups</div>
+                        <div class="channel" style="border-left: 3px solid var(--orange);">Orange - Culture</div>
+                        <div class="channel" style="border-left: 3px solid var(--red);">Red - Events</div>
+                        <div class="channel" style="border-left: 3px solid var(--grey); margin-top: 20px;">Grey - Observer</div>
+                        <div class="channel" style="border-left: 3px solid var(--white);">White - Governance</div>
+                    </div>
+                    
+                    <div class="profile-panel">
+                        <div class="profile-header">
+                            <div class="avatar" id="userAvatar">A</div>
+                            <div>
+                                <div style="font-weight: bold; font-size: 16px;" id="displayName">Future Name</div>
+                                <div style="font-size: 11px; color: #aaa;" id="displayVipId">V[IP] - +91XXXXXXXXXX</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 20px 0;">
+                            <div style="font-weight: bold; font-size: 12px; color: var(--electric-violet); margin-bottom: 10px;">
+                                MYFUTURE11 COMMUNICATOR
+                            </div>
+                            <div class="myfuture11">
+                                <div style="font-size: 11px; color: #aaa; margin-bottom: 10px;">
+                                    Real-time limited-population live session
+                                </div>
+                                <div class="session-counter" id="sessionCounter">0/11</div>
+                                <button class="nav-button primary" style="width: 200px;" onclick="joinMyFuture11()">
+                                    <i class="fas fa-bolt"></i> ENTER MYFUTURE11
+                                </button>
+                                
+                                <div class="user-grid" id="sessionUsers">
+                                    <!-- Users will be added dynamically -->
+                                </div>
+                                
+                                <div style="font-size: 9px; color: #666; margin-top: 20px;">
+                                    <strong>Rules:</strong> Only opens when exactly 11 users are present.<br>
+                                    Creator controls the room. No recording. No archives.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B2B Search Panel -->
+            <div class="content-panel" id="searchPanel">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Search VIPs, URLs, Keywords, Cities...">
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px;">
+                        <div class="counter" style="padding: 10px;">
+                            <div class="counter-value" style="font-size: 18px;">1,247</div>
+                            <div class="counter-label">Total VIPs</div>
+                        </div>
+                        <div class="counter" style="padding: 10px;">
+                            <div class="counter-value" style="font-size: 18px;">87</div>
+                            <div class="counter-label">Cities</div>
+                        </div>
+                        <div class="counter" style="padding: 10px;">
+                            <div class="counter-value" style="font-size: 18px;">9</div>
+                            <div class="counter-label">Tribes</div>
+                        </div>
+                        <div class="counter" style="padding: 10px;">
+                            <div class="counter-value" style="font-size: 18px;">24/7</div>
+                            <div class="counter-label">Live Index</div>
+                        </div>
+                    </div>
+                    
+                    <div class="search-results" id="searchResults">
+                        <div class="result-card" style="border-left-color: var(--violet);">
+                            <div class="result-url">https://techfuture.ai</div>
+                            <div style="font-size: 11px; color: #aaa; margin: 5px 0;">
+                                Advanced AI solutions for future enterprises
+                            </div>
+                            <div class="result-meta">
+                                <span style="color: var(--violet);">Violet</span>
+                                <span>Delhi (DEL)</span>
+                                <span>AI, Tech, Future</span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card" style="border-left-color: var(--green);">
+                            <div class="result-url">https://sustainworld.org</div>
+                            <div style="font-size: 11px; color: #aaa; margin: 5px 0;">
+                                Global sustainability initiatives and impact investing
+                            </div>
+                            <div class="result-meta">
+                                <span style="color: var(--green);">Green</span>
+                                <span>Bangalore (BLR)</span>
+                                <span>Sustainability, ESG, Impact</span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card" style="border-left-color: var(--blue);">
+                            <div class="result-url">https://brandpulse.media</div>
+                            <div style="font-size: 11px; color: #aaa; margin: 5px 0;">
+                                Next-generation branding and media solutions
+                            </div>
+                            <div class="result-meta">
+                                <span style="color: var(--blue);">Blue</span>
+                                <span>Mumbai (BOM)</span>
+                                <span>Branding, Media, Marketing</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="system-status">
+                <div class="status-dot"></div>
+                <span>FUTURE ID: <span id="userStatus">INACTIVE</span></span>
+            </div>
+            <div id="liveTime">00:00:00</div>
+            <div>SYNC: <span id="syncStatus">LIVE</span></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        let currentDomain = 'vip';
+        let currentPanel = 'fomo';
+        let currentStep = 1;
+        let userData = {
+            phone: '',
+            countryCode: '+91',
+            vipId: '',
+            tribe: 'violet',
+            futureTribe: 'violet',
+            futureCity: 'DEL',
+            anonymousMode: false,
+            paid: false,
+            profileComplete: false
+        };
+        
+        let sessionUsers = [];
+        let otpTimer = null;
+        let otpSeconds = 120;
+        let mapDots = [];
+        let searchResults = [];
+        
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initCanvas();
+            updateTime();
+            generateMapDots();
+            updateLiveStats();
+            loadSampleSearchResults();
+            updateProgressSteps();
+            
+            // Set initial VIP ID
+            generateVipId();
+            
+            // Start live updates
+            setInterval(updateLiveStats, 5000);
+            setInterval(updateMapDots, 3000);
+        });
+        
+        // ==================== ANIMATED BACKGROUND ====================
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            for(let i = 0; i < 60; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    size: Math.random() * 1.5 + 0.5,
+                    color: Math.random() > 0.5 ? 'rgba(143, 0, 255, 0.2)' : 'rgba(0, 176, 240, 0.2)'
+                });
+            }
+            
+            drawBackground();
+        }
+        
+        function drawBackground() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((p1, i) => {
+                p1.x += p1.vx;
+                p1.y += p1.vy;
+                
+                if(p1.x < 0 || p1.x > canvas.width) p1.vx *= -1;
+                if(p1.y < 0 || p1.y > canvas.height) p1.vy *= -1;
+                
+                // Draw connections
+                particles.forEach((p2, j) => {
+                    if(i !== j) {
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if(distance < 80) {
+                            ctx.strokeStyle = `rgba(143, 0, 255, ${0.1 - distance/800})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+                });
+                
+                // Draw particle
+                ctx.fillStyle = p1.color;
+                ctx.beginPath();
+                ctx.arc(p1.x, p1.y, p1.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            requestAnimationFrame(drawBackground);
+        }
+        
+        // ==================== DOMAIN SWITCHING ====================
+        function switchDomain(domain) {
+            currentDomain = domain;
+            document.querySelectorAll('.domain-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.domain-btn.${domain}`).classList.add('active');
+            document.getElementById('currentDomain').textContent = domain.toUpperCase();
+            
+            // Switch to appropriate panel
+            if (domain === 'vip' && !userData.profileComplete) {
+                switchPanel('fomo');
+            } else if (domain === 'vip' && userData.profileComplete) {
+                switchPanel('dashboard');
+            } else {
+                switchPanel('search');
+            }
+            
+            // Update header color
+            const device = document.querySelector('.platform-device');
+            if (domain === 'vip') {
+                device.style.borderColor = 'var(--electric-violet)';
+                device.style.boxShadow = '0 0 40px rgba(143, 0, 255, 0.4), 0 0 80px rgba(143, 0, 255, 0.2)';
+            } else {
+                device.style.borderColor = 'var(--electric-blue)';
+                device.style.boxShadow = '0 0 40px rgba(0, 176, 240, 0.4), 0 0 80px rgba(0, 176, 240, 0.2)';
+            }
+        }
+        
+        // ==================== PANEL NAVIGATION ====================
+        function switchPanel(panelId) {
+            currentPanel = panelId;
+            
+            // Update active tab
+            document.querySelectorAll('.platform-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.platform-tab').forEach(tab => {
+                if (tab.textContent.includes(panelId.charAt(0).toUpperCase() + panelId.slice(1).split(' ')[0])) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Update active panel
+            document.querySelectorAll('.content-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(panelId + 'Panel').classList.add('active');
+            
+            // Special handling
+            if (panelId === 'dashboard' && !userData.paid) {
+                alert('Complete your Future ID creation to access VIP Dashboard');
+                switchPanel('identity');
+                return;
+            }
+        }
+        
+        // ==================== FOMO MAP DOTS ====================
+        function generateMapDots() {
+            const map = document.getElementById('fomoMap');
+            map.innerHTML = '';
+            mapDots = [];
+            
+            for (let i = 0; i < 25; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'map-dot';
+                dot.style.left = `${10 + Math.random() * 80}%`;
+                dot.style.top = `${10 + Math.random() * 80}%`;
+                dot.style.animationDelay = `${Math.random() * 2}s`;
+                map.appendChild(dot);
+                mapDots.push(dot);
+            }
+        }
+        
+        function updateMapDots() {
+            mapDots.forEach(dot => {
+                if (Math.random() > 0.7) {
+                    dot.style.left = `${10 + Math.random() * 80}%`;
+                    dot.style.top = `${10 + Math.random() * 80}%`;
+                }
+            });
+        }
+        
+        // ==================== LIVE STATS UPDATES ====================
+        function updateLiveStats() {
+            // Update counters with realistic growth
+            const ids = document.getElementById('totalIDs');
+            const cities = document.getElementById('totalCities');
+            const growth = document.getElementById('growthRate');
+            
+            let currentIds = parseInt(ids.textContent.replace(/,/g, ''));
+            currentIds += Math.floor(Math.random() * 5);
+            ids.textContent = currentIds.toLocaleString();
+            
+            // Simulate growth rate
+            const growthValue = (Math.random() * 0.5 + 3.8).toFixed(1);
+            growth.textContent = `+${growthValue}%`;
+        }
+        
+        // ==================== IDENTITY CREATION FLOW ====================
+        function startIdentityCreation() {
+            switchPanel('identity');
+            currentStep = 1;
+            updateProgressSteps();
+        }
+        
+        function nextStep(step) {
+            // Validate current step before proceeding
+            if (!validateStep(currentStep)) {
+                return;
+            }
+            
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            updateProgressSteps();
+            
+            // Special handling for certain steps
+            if (step === 2) {
+                startOTPTimer();
+                const phone = document.getElementById('phoneNumber').value;
+                document.getElementById('phoneDisplay').textContent = `${userData.countryCode} ${phone}`;
+            } else if (step === 4) {
+                generateVipId();
+            }
+        }
+        
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            updateProgressSteps();
+        }
+        
+        function updateProgressSteps() {
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 === currentStep) {
+                    step.classList.add('active');
+                } else if (index + 1 < currentStep) {
+                    step.classList.add('completed');
+                }
+            });
+        }
+        
+        function validateStep(step) {
+            switch(step) {
+                case 1:
+                    const phone = document.getElementById('phoneNumber').value;
+                    if (!phone || phone.length < 10) {
+                        alert('Please enter a valid phone number');
+                        return false;
+                    }
+                    userData.phone = phone;
+                    return true;
+                    
+                case 2:
+                    const otp = document.getElementById('otpInput').value;
+                    if (!otp || otp.length !== 6) {
+                        alert('Please enter the 6-digit OTP');
+                        return false;
+                    }
+                    // Simulate OTP verification
+                    return true;
+                    
+                case 3:
+                    const dob = document.getElementById('dobInput').value;
+                    if (!dob) {
+                        alert('Please enter your date of birth');
+                        return false;
+                    }
+                    return true;
+                    
+                case 5:
+                    const url = document.getElementById('primaryUrl').value;
+                    const keywords = document.getElementById('keywords').value;
+                    
+                    if (!url) {
+                        alert('Please enter your primary URL');
+                        return false;
+                    }
+                    
+                    if (!userData.tribe) {
+                        alert('Please select your nature classification');
+                        return false;
+                    }
+                    
+                    if (!keywords || keywords.split(',').length < 3) {
+                        alert('Please enter at least 3 keywords');
+                        return false;
+                    }
+                    
+                    return true;
+                    
+                default:
+                    return true;
+            }
+        }
+        
+        // ==================== VIP ID GENERATION ====================
+        function generateVipId() {
+            const hash = Math.random().toString(36).substr(2, 8).toUpperCase();
+            userData.vipId = `V[IP] - ${userData.countryCode}${userData.phone}${hash}`;
+            document.getElementById('generatedVipId').textContent = userData.vipId;
+        }
+        
+        // ==================== TRIBE SELECTION ====================
+        function selectTribe(tribe) {
+            userData.tribe = tribe;
+            document.querySelectorAll('.tribe-option').forEach(opt => opt.classList.remove('selected'));
+            event.target.closest('.tribe-option').classList.add('selected');
+            
+            // Show investment field for Violet tribe
+            const investmentField = document.getElementById('violetInvestment');
+            investmentField.style.display = tribe === 'violet' ? 'block' : 'none';
+            
+            // Update theme color
+            document.documentElement.style.setProperty('--current-tribe', `var(--${tribe})`);
+        }
+        
+        function selectFutureTribe(tribe) {
+            userData.futureTribe = tribe;
+            document.querySelectorAll('.tribe-option').forEach(opt => opt.classList.remove('selected'));
+            event.target.closest('.tribe-option').classList.add('selected');
+        }
+        
+        // ==================== ANONYMOUS MODE ====================
+        function toggleAnonymousMode() {
+            const toggle = document.querySelector('.anonymous-toggle');
+            userData.anonymousMode = !userData.anonymousMode;
+            toggle.classList.toggle('active');
+            
+            if (userData.anonymousMode) {
+                // Show pricing info
+                alert('Anonymous Mode enabled: ₹1001 lifetime fee (applied at payment)');
+            }
+        }
+        
+        // ==================== OTP FUNCTIONALITY ====================
+        function startOTPTimer() {
+            otpSeconds = 120;
+            updateOTPTimer();
+            otpTimer = setInterval(updateOTPTimer, 1000);
+        }
+        
+        function updateOTPTimer() {
+            const minutes = Math.floor(otpSeconds / 60);
+            const seconds = otpSeconds % 60;
+            document.getElementById('otpTimer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (otpSeconds <= 0) {
+                clearInterval(otpTimer);
+                alert('OTP expired. Please request a new one.');
+            }
+            otpSeconds--;
+        }
+        
+        function resendOTP() {
+            clearInterval(otpTimer);
+            startOTPTimer();
+            alert('New OTP sent to your phone');
+        }
+        
+        function verifyOTP() {
+            // Simulate OTP verification
+            const otp = document.getElementById('otpInput').value;
+            if (otp === '123456') { // Demo OTP
+                clearInterval(otpTimer);
+                nextStep(3);
+            } else {
+                alert('Invalid OTP. Please try again.');
+            }
+        }
+        
+        // ==================== PAYMENT PROCESSING ====================
+        function showPayment() {
+            nextStep(9);
+        }
+        
+        function selectPayment(method) {
+            document.querySelectorAll('.payment-option').forEach(opt => {
+                opt.style.borderColor = '#333';
+            });
+            event.target.closest('.payment-option').style.borderColor = 'var(--green)';
+        }
+        
+        function processPayment() {
+            // Simulate payment processing
+            userData.paid = true;
+            userData.profileComplete = true;
+            
+            // Generate city code
+            const citySelect = document.getElementById('futureCity');
+            const cityCode = citySelect.value;
+            document.getElementById('cityCodeDisplay').textContent = cityCode;
+            
+            // Update user status
+            document.getElementById('userStatus').textContent = 'ACTIVE';
+            document.getElementById('userStatus').style.color = 'var(--green)';
+            
+            // Show confirmation
+            nextStep(10);
+            
+            // Update live stats
+            const ids = document.getElementById('totalIDs');
+            let currentIds = parseInt(ids.textContent.replace(/,/g, ''));
+            ids.textContent = (currentIds + 1).toLocaleString();
+        }
+        
+        // ==================== VIP DASHBOARD ====================
+        function enterVipDashboard() {
+            // Update user display
+            const name = document.getElementById('primaryName').value || 'Future Citizen';
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('displayVipId').textContent = userData.vipId;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+            
+            // Switch to dashboard
+            switchPanel('dashboard');
+        }
+        
+        // ==================== MYFUTURE11 ====================
+        function joinMyFuture11() {
+            const counter = document.getElementById('sessionCounter');
+            const usersGrid = document.getElementById('sessionUsers');
+            
+            // Simulate joining session
+            let count = Math.floor(Math.random() * 12);
+            counter.textContent = `${count}/11`;
+            
+            // Generate random users
+            usersGrid.innerHTML = '';
+            const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+            
+            for (let i = 0; i < count; i++) {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'user-avatar';
+                userDiv.textContent = names[i] || '?';
+                userDiv.style.background = i === 0 ? 'var(--electric-violet)' : '#333';
+                usersGrid.appendChild(userDiv);
+            }
+            
+            // Check if session can start
+            if (count === 11) {
+                setTimeout(() => {
+                    alert('MYFUTURE11 Session Started! Creator controls the room.');
+                }, 1000);
+            }
+        }
+        
+        // ==================== B2B SEARCH ====================
+        function loadSampleSearchResults() {
+            searchResults = [
+                {
+                    url: 'https://techfuture.ai',
+                    description: 'Advanced AI solutions for future enterprises',
+                    tribe: 'violet',
+                    city: 'Delhi (DEL)',
+                    keywords: 'AI, Tech, Future'
+                },
+                {
+                    url: 'https://sustainworld.org',
+                    description: 'Global sustainability initiatives and impact investing',
+                    tribe: 'green',
+                    city: 'Bangalore (BLR)',
+                    keywords: 'Sustainability, ESG, Impact'
+                },
+                {
+                    url: 'https://brandpulse.media',
+                    description: 'Next-generation branding and media solutions',
+                    tribe: 'blue',
+                    city: 'Mumbai (BOM)',
+                    keywords: 'Branding, Media, Marketing'
+                }
+            ];
+        }
+        
+        // ==================== TIME UPDATES ====================
+        function updateTime() {
+            setInterval(() => {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString([], {hour12: false});
+                document.getElementById('liveTime').textContent = timeStr;
+            }, 1000);
+        }
+        
+        // ==================== PIN CODE AUTO-COMPLETE ====================
+        document.getElementById('pinCode')?.addEventListener('input', function(e) {
+            if (this.value.length === 6) {
+                // Simulate city auto-population
+                const cities = {
+                    '110001': 'New Delhi, Delhi',
+                    '400001': 'Mumbai, Maharashtra',
+                    '560001': 'Bangalore, Karnataka',
+                    '600001': 'Chennai, Tamil Nadu',
+                    '500001': 'Hyderabad, Telangana',
+                    '700001': 'Kolkata, West Bengal'
+                };
+                
+                const city = cities[this.value] || 'City not found';
+                document.getElementById('cityDisplay').textContent = city;
+            }
+        });
+        
+        // ==================== MOBILE RESPONSIVE ====================
+        window.addEventListener('resize', () => {
+            initCanvas();
+            generateMapDots();
+        });
+    </script>
+</body>
+</html>
